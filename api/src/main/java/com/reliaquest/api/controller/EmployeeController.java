@@ -8,6 +8,7 @@ import com.reliaquest.api.model.EmployeeSingleResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -68,9 +69,7 @@ public class EmployeeController implements IEmployeeController<Employee, Employe
     @Override
     @Operation(summary = "Get employee by id")
     public ResponseEntity<Employee> getEmployeeById(String id) {
-        //        String url = API_URL + "/" + id;
-        //        Employee employee = restTemplate.getForObject(url, Employee.class);
-        //        return ResponseEntity.ok(employee);
+
         try {
             String url = API_URL + "/" + id;
 
@@ -105,8 +104,18 @@ public class EmployeeController implements IEmployeeController<Employee, Employe
     @Operation(summary = "Get top ten highest earning employee names")
     public ResponseEntity<List<String>> getTopTenHighestEarningEmployeeNames() {
         String url = API_URL + "/topTenHighestEarningEmployeeNames";
-        String[] names = restTemplate.getForObject(url, String[].class);
-        return ResponseEntity.ok(List.of(names));
+        EmployeeResponse response = restTemplate.getForObject(url, EmployeeResponse.class);
+        if (response == null || response.getData() == null) {
+            return ResponseEntity.noContent().build();
+        }
+        // Sort by salary descending, then map to names and limit to top 10
+        List<String> topTenNames = response.getData().stream()
+                .sorted((e1, e2) -> Integer.compare(e2.getSalary(), e1.getSalary()))
+                .limit(10)
+                .map(Employee::getName)
+                .collect(Collectors.toList());
+        //        String[] names = restTemplate.getForObject(url, String[].class);
+        return ResponseEntity.ok((topTenNames));
     }
 
     @Override
