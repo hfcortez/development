@@ -82,15 +82,18 @@ public class EmployeeControllerTest {
         String employeeId = "1";
         String jsonResponse =
                 """
-                {
-                    "id": "1",
-                    "employee_name": "John Doe",
-                    "employee_salary": 50000,
-                    "employee_age": 30,
-                    "employee_title": "Developer",
-                    "employee_email": "john.doe@example.com"
-                }
-                """;
+                    {
+                      "data": {
+                          "id": "1",
+                          "employee_name": "John Doe",
+                          "employee_salary": 50000,
+                          "employee_age": 30,
+                          "employee_title": "Developer",
+                          "employee_email": "john.doe@example.com"
+                      },
+                      "status": "Successfully processed request."
+                    }
+                    """;
 
         mockServer
                 .expect(ExpectedCount.once(), MockRestRequestMatchers.requestTo(API_URL + "/" + employeeId))

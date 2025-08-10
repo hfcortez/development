@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.reliaquest.api.model.Employee;
 import com.reliaquest.api.model.EmployeeInput;
 import com.reliaquest.api.model.EmployeeResponse;
+import com.reliaquest.api.model.EmployeeSingleResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
@@ -67,9 +68,29 @@ public class EmployeeController implements IEmployeeController<Employee, Employe
     @Override
     @Operation(summary = "Get employee by id")
     public ResponseEntity<Employee> getEmployeeById(String id) {
-        String url = API_URL + "/" + id;
-        Employee employee = restTemplate.getForObject(url, Employee.class);
-        return ResponseEntity.ok(employee);
+        //        String url = API_URL + "/" + id;
+        //        Employee employee = restTemplate.getForObject(url, Employee.class);
+        //        return ResponseEntity.ok(employee);
+        try {
+            String url = API_URL + "/" + id;
+
+            // Get raw JSON from the API
+            String jsonResponse = restTemplate.getForObject(url, String.class);
+
+            // Deserialize into wrapper class
+            ObjectMapper mapper = new ObjectMapper();
+            EmployeeSingleResponse employeeResponse = mapper.readValue(jsonResponse, EmployeeSingleResponse.class);
+
+            // Return the Employee if present
+            if (employeeResponse != null && employeeResponse.getData() != null) {
+                return ResponseEntity.ok(employeeResponse.getData());
+            } else {
+                return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @Override
