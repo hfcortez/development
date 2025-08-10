@@ -1,11 +1,13 @@
 package com.reliaquest.api.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.reliaquest.api.model.Employee;
 import com.reliaquest.api.model.EmployeeInput;
+import com.reliaquest.api.model.EmployeeResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.util.Arrays;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,16 +28,40 @@ public class EmployeeController implements IEmployeeController<Employee, Employe
     @Override
     @Operation(summary = "Get all employees")
     public ResponseEntity<List<Employee>> getAllEmployees() {
-        Employee[] employees = restTemplate.getForObject(API_URL, Employee[].class);
-        return ResponseEntity.ok(Arrays.asList(employees));
+        try {
+            String jsonResponse = restTemplate.getForObject(API_URL, String.class);
+            ObjectMapper mapper = new ObjectMapper();
+            EmployeeResponse employeeResponse = mapper.readValue(jsonResponse, EmployeeResponse.class);
+
+            if (employeeResponse != null && employeeResponse.getData() != null) {
+                return ResponseEntity.ok(employeeResponse.getData());
+            } else {
+                return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @Override
     @Operation(summary = "Search employees by name")
     public ResponseEntity<List<Employee>> getEmployeesByNameSearch(String searchString) {
-        String url = API_URL + "/search/" + searchString;
-        Employee[] employees = restTemplate.getForObject(url, Employee[].class);
-        return ResponseEntity.ok(Arrays.asList(employees));
+        try {
+            String url = API_URL + "/search/" + searchString;
+            String jsonResponse = restTemplate.getForObject(url, String.class);
+            ObjectMapper mapper = new ObjectMapper();
+            EmployeeResponse employeeResponse = mapper.readValue(jsonResponse, EmployeeResponse.class);
+
+            if (employeeResponse != null && employeeResponse.getData() != null) {
+                return ResponseEntity.ok(employeeResponse.getData());
+            } else {
+                return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     @Override
@@ -59,7 +85,7 @@ public class EmployeeController implements IEmployeeController<Employee, Employe
     public ResponseEntity<List<String>> getTopTenHighestEarningEmployeeNames() {
         String url = API_URL + "/topTenHighestEarningEmployeeNames";
         String[] names = restTemplate.getForObject(url, String[].class);
-        return ResponseEntity.ok(Arrays.asList(names));
+        return ResponseEntity.ok(List.of(names));
     }
 
     @Override
